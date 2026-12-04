@@ -1,0 +1,102 @@
+@model List<RegistrationRow>
+@{
+    ViewData["Title"] = "Danh sách đăng ký";
+    var events = ViewBag.Events as List<tblEvent> ?? new List<tblEvent>();
+    int? selected = ViewBag.SelectedEventId as int?;
+}
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Danh sách đăng ký</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Admin/Home">Home</a></li>
+                <li class="breadcrumb-item">Quản lý đăng ký</li>
+                <li class="breadcrumb-item active">Danh sách</li>
+            </ol>
+        </nav>
+    </div>
+
+    <section class="section">
+        <div class="card">
+            <div class="card-body pt-3">
+
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Message"]</div>
+                }
+
+                <form method="get" class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <select name="eventId" class="form-select" onchange="this.form.submit()">
+                            <option value="">-- Tất cả sự kiện --</option>
+                            @foreach (var e in events)
+                            {
+                                <option value="@e.EventID" selected="@(selected == e.EventID)">@e.EventName</option>
+                            }
+                        </select>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Người dùng</th>
+                                <th>Sự kiện</th>
+                                <th>Ngày diễn ra</th>
+                                <th>Ngày đăng ký</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int stt = 1; }
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@(stt++)</td>
+                                    <td>@item.UserName</td>
+                                    <td>@item.EventName</td>
+                                    <td>@item.StartDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@item.RegistrationDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @if (item.Status == "Đã đăng ký")
+                                        {
+                                            <span class="badge bg-success">@item.Status</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@item.Status</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        @if (item.Status == "Đã đăng ký")
+                                        {
+                                            <form asp-action="Cancel" asp-route-id="@item.RegistrationID" asp-route-eventId="@selected"
+                                                  method="post" class="d-inline"
+                                                  onsubmit="return confirm('Hủy đăng ký này?');">
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="bi bi-x-circle"></i> Hủy
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <p class="text-muted mb-0">Chưa có đăng ký nào.</p>
+                }
+
+            </div>
+        </div>
+    </section>
+
+</main>

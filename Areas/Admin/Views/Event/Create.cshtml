@@ -1,0 +1,36 @@
+@model tblEvent
+@{
+    ViewData["Title"] = "Thêm sự kiện";
+}
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Thêm sự kiện</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Admin/Home">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Quản lý sự kiện</a></li>
+                <li class="breadcrumb-item active">Thêm mới</li>
+            </ol>
+        </nav>
+    </div>
+
+    <section class="section">
+        <div class="card">
+            <div class="card-body pt-3">
+
+                <form asp-action="Create" method="post" class="row g-3">
+                    <partial name="_EventForm" model="Model" />
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </section>
+
+</main>
