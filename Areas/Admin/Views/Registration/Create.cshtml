@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Thêm đăng ký";
+    var events = ViewBag.Events as List<tblEvent> ?? new List<tblEvent>();
+    var users = ViewBag.Users as List<tblUser> ?? new List<tblUser>();
+}
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Thêm đăng ký</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Admin/Home">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Quản lý đăng ký</a></li>
+                <li class="breadcrumb-item active">Thêm đăng ký</li>
+            </ol>
+        </nav>
+    </div>
+
+    <section class="section">
+        <div class="card">
+            <div class="card-body pt-3">
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+
+                <form asp-action="Create" method="post" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Người dùng</label>
+                        <select name="userId" class="form-select" required>
+                            <option value="">-- Chọn người dùng --</option>
+                            @foreach (var u in users)
+                            {
+                                <option value="@u.UserID">@u.UserName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Sự kiện</label>
+                        <select name="eventId" class="form-select" required>
+                            <option value="">-- Chọn sự kiện --</option>
+                            @foreach (var e in events)
+                            {
+                                <option value="@e.EventID">@e.EventName (@e.StartDate.ToString("dd/MM/yyyy HH:mm"))</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Đăng ký</button>
+                        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </section>
+
+</main>

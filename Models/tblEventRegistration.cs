@@ -17,5 +17,10 @@ namespace clubmanager.Models
         public DateTime RegistrationDate { get; set; }
 
         public string? Status { get; set; }
+
+        // Điểm danh (cần chạy add_attendance.sql để thêm 2 cột này vào database)
+        public bool IsAttended { get; set; }
+
+        public DateTime? AttendedDate { get; set; }
     }
 }

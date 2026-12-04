@@ -11,5 +11,7 @@ namespace clubmanager.Areas.Admin.Models
         public string UserName { get; set; } = string.Empty;
         public DateTime RegistrationDate { get; set; }
         public string Status { get; set; } = string.Empty;
+        public bool IsAttended { get; set; }
+        public DateTime? AttendedDate { get; set; }
     }
 }

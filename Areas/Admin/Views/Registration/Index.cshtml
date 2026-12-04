@@ -3,6 +3,8 @@
     ViewData["Title"] = "Danh sách đăng ký";
     var events = ViewBag.Events as List<tblEvent> ?? new List<tblEvent>();
     int? selected = ViewBag.SelectedEventId as int?;
+    string? keyword = ViewBag.Keyword as string;
+    string? status = ViewBag.Status as string;
 }
 
 <main id="main" class="main">
@@ -19,23 +21,84 @@
     </div>
 
     <section class="section">
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        <!-- Thống kê -->
+        <div class="row">
+            <div class="col-6 col-md-3">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Tổng đăng ký</h5>
+                        <h3>@ViewBag.Total</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Đang hiệu lực</h5>
+                        <h3 class="text-success">@ViewBag.Active</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Đã hủy</h5>
+                        <h3 class="text-secondary">@ViewBag.Cancelled</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Đã điểm danh</h5>
+                        <h3 class="text-primary">@ViewBag.Attended</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-body pt-3">
 
-                @if (TempData["Message"] != null)
-                {
-                    <div class="alert alert-success">@TempData["Message"]</div>
-                }
-
+                <!-- Tìm kiếm và lọc -->
                 <form method="get" class="row g-2 mb-3">
-                    <div class="col-md-6">
-                        <select name="eventId" class="form-select" onchange="this.form.submit()">
+                    <div class="col-md-3">
+                        <select name="eventId" class="form-select">
                             <option value="">-- Tất cả sự kiện --</option>
                             @foreach (var e in events)
                             {
                                 <option value="@e.EventID" selected="@(selected == e.EventID)">@e.EventName</option>
                             }
                         </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Tìm theo tên người dùng hoặc sự kiện" />
+                    </div>
+                    <div class="col-md-2">
+                        <select name="status" class="form-select">
+                            <option value="">-- Trạng thái --</option>
+                            <option value="active" selected="@(status == "active")">Đã đăng ký</option>
+                            <option value="cancelled" selected="@(status == "cancelled")">Đã hủy</option>
+                            <option value="attended" selected="@(status == "attended")">Đã điểm danh</option>
+                            <option value="absent" selected="@(status == "absent")">Chưa điểm danh</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Lọc</button>
+                        <a asp-action="Index" class="btn btn-secondary">Xóa lọc</a>
+                        <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-circle"></i> Thêm đăng ký</a>
+                        <a asp-action="ExportCsv" asp-route-eventId="@selected" asp-route-keyword="@keyword" asp-route-status="@status"
+                           class="btn btn-outline-success"><i class="bi bi-file-earmark-excel"></i> Xuất Excel</a>
                     </div>
                 </form>
 
@@ -71,15 +134,31 @@
                                         {
                                             <span class="badge bg-secondary">@item.Status</span>
                                         }
+                                        @if (item.IsAttended)
+                                        {
+                                            <span class="badge bg-primary">Có mặt</span>
+                                        }
                                     </td>
                                     <td class="text-end">
                                         @if (item.Status == "Đã đăng ký")
                                         {
-                                            <form asp-action="Cancel" asp-route-id="@item.RegistrationID" asp-route-eventId="@selected"
+                                            <form asp-action="Cancel" asp-route-id="@item.RegistrationID"
+                                                  asp-route-eventId="@selected" asp-route-keyword="@keyword" asp-route-status="@status"
                                                   method="post" class="d-inline"
                                                   onsubmit="return confirm('Hủy đăng ký này?');">
                                                 <button type="submit" class="btn btn-danger btn-sm">
                                                     <i class="bi bi-x-circle"></i> Hủy
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (item.Status == "Đã hủy")
+                                        {
+                                            <form asp-action="Restore" asp-route-id="@item.RegistrationID"
+                                                  asp-route-eventId="@selected" asp-route-keyword="@keyword" asp-route-status="@status"
+                                                  method="post" class="d-inline"
+                                                  onsubmit="return confirm('Khôi phục đăng ký này?');">
+                                                <button type="submit" class="btn btn-warning btn-sm">
+                                                    <i class="bi bi-arrow-counterclockwise"></i> Khôi phục
                                                 </button>
                                             </form>
                                         }
@@ -92,7 +171,7 @@
 
                 @if (!Model.Any())
                 {
-                    <p class="text-muted mb-0">Chưa có đăng ký nào.</p>
+                    <p class="text-muted mb-0">Không có đăng ký nào phù hợp.</p>
                 }
 
             </div>
