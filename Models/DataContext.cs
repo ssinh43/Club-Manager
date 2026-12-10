@@ -23,6 +23,6 @@ namespace clubmanager.Models
         // Phần của nhóm: câu lạc bộ
         public DbSet<Club> Clubs { get; set; }
         public DbSet<ClubMember> ClubMembers { get; set; }
-        public DbSet<JoinRequest> JoinRequests { get; set; }
+        public DbSet<JoinRequest> JoinRequests { get; set; }    
     }
 }
