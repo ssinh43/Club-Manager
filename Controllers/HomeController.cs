@@ -9,7 +9,7 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
-        if (!Functions.IsLogin())
+        if (HttpContext.Session.GetInt32(Functions.UserIdSessionKey) is not > 0)
             return RedirectToAction("Index","Login");
         return View();
     }
@@ -21,9 +21,9 @@ public class HomeController : Controller
 
         public IActionResult Logout()
     {
-        Functions._UserID = 0;
-        Functions._UserName = string.Empty;
-        Functions._Email = string.Empty;
+        HttpContext.Session.Remove(Functions.UserIdSessionKey);
+        HttpContext.Session.Remove(Functions.UserNameSessionKey);
+        HttpContext.Session.Remove(Functions.UserEmailSessionKey);
         Functions._Message = string.Empty;
         return RedirectToAction("Index", "Home");
     }
