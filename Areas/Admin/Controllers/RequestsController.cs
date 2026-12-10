@@ -22,7 +22,7 @@ public class RequestsController(DataContext db) : Controller
                 TempData["Error"] = "Không thể duyệt: CLB tạm dừng, đã đủ chỗ hoặc học sinh đã tham gia.";
                 return RedirectToAction("Details", "Clubs", new { id = club.Id });
             }
-            db.ClubMembers.Add(new ClubMember { ClubId = club.Id, StudentCode = request.StudentCode, FullName = request.FullName, ClassName = request.ClassName, Email = request.Email, Role = "Thành viên" });
+            db.ClubMembers.Add(new ClubMember { ClubId = club.Id, UserId = request.UserId, StudentCode = request.StudentCode, FullName = request.FullName, ClassName = request.ClassName, Email = request.Email, Role = "Thành viên" });
             request.Status = "Đã duyệt";
         }
         else request.Status = "Từ chối";

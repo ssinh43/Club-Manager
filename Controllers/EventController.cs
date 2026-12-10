@@ -14,8 +14,7 @@ namespace clubmanager.Controllers
             _context = context;
         }
 
-        // Lấy user đang đăng nhập theo đúng cách LoginController lưu (0 = chưa đăng nhập)
-        private int? GetCurrentUserId() => Functions._UserID > 0 ? Functions._UserID : (int?)null;
+        private int? GetCurrentUserId() => HttpContext.Session.GetInt32(Functions.UserIdSessionKey);
 
         // Tất cả sự kiện (mới nhất lên đầu)
         public async Task<IActionResult> Index()

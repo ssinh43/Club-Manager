@@ -1,4 +1,5 @@
 @using clubmanager.Models
+@using clubmanager.Utilities
 @model IList<tblMenu>
 
 <header id="header" class="header d-flex align-items-center fixed-top">
@@ -30,6 +31,10 @@
                     </ul>
                 </li>
             }
+        }
+        @if (Context.Session.GetInt32(Functions.UserIdSessionKey) is > 0)
+        {
+            <li><a asp-controller="Statistics" asp-action="Index">Thống kê cá nhân</a></li>
         }
       </ul>
       <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>

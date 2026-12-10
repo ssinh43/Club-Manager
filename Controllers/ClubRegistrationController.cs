@@ -2,6 +2,7 @@ using clubmanager.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using clubmanager.Utilities;
 namespace clubmanager.Controllers;
 public class ClubRegistrationController(DataContext db) : Controller
 {
@@ -24,6 +25,7 @@ public class ClubRegistrationController(DataContext db) : Controller
             if (await db.JoinRequests.AnyAsync(r => r.ClubId == request.ClubId && r.StudentCode == request.StudentCode && r.Status == "Chờ duyệt")) ModelState.AddModelError(nameof(request.StudentCode), "Đã có đơn đăng ký đang chờ duyệt.");
         }
         if (!ModelState.IsValid) { ViewBag.Club = club; return View(request); }
+        request.UserId = HttpContext.Session.GetInt32(Functions.UserIdSessionKey);
         db.JoinRequests.Add(request); await db.SaveChangesAsync();
         return View("Joined");
     }
