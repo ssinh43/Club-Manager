@@ -21,4 +21,8 @@
 @media(max-width:767.98px){
   .club-registration-result{min-height:400px;padding:40px 0}
   .club-registration-result-panel{padding:2.25rem 1.25rem}
+
+.club-registration-form {
+    width: 100%;
+    margin-inline: auto;
 }

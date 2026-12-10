@@ -20,13 +20,13 @@ public class ClubController(DataContext db) : Controller
 
     public async Task<IActionResult> Joined()
     {
-        if (!Functions.IsLogin())
+        var userId = HttpContext.Session.GetInt32(Functions.UserIdSessionKey);
+        if (userId is not > 0)
             return RedirectToAction("Index", "Login");
 
-        var email = Functions._Email.Trim().ToLowerInvariant();
         var memberships = await db.ClubMembers
             .AsNoTracking()
-            .Where(member => member.Email != null && member.Email.Trim().ToLower() == email)
+            .Where(member => member.UserId == userId)
             .Include(member => member.Club)
             .OrderByDescending(member => member.JoinedOn)
             .ToListAsync();
