@@ -1,5 +1,4 @@
 using clubmanager.Models;
-using clubmanager.Utilities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,151 +14,102 @@ namespace clubmanager.Areas.Admin.Controllers
             _context = context;
         }
 
-        private IActionResult? RequireLogin()
-        {
-            if (!Functions.IsAdminLogin())
-                return RedirectToAction("Index", "Login", new { area = "Admin" });
-            return null;
-        }
-
-        // Danh sách sự kiện
+        
         public async Task<IActionResult> Index()
         {
-            var denied = RequireLogin();
-            if (denied != null) return denied;
-
             var events = await _context.Events
-                .OrderByDescending(x => x.StartDate)
+                .OrderByDescending(e => e.Id)
                 .ToListAsync();
-
-            ViewBag.Counts = await _context.EventRegistrations
-                .Where(r => r.Status == "Đã đăng ký")
-                .GroupBy(r => r.EventID)
-                .Select(g => new { EventID = g.Key, Total = g.Count() })
-                .ToDictionaryAsync(x => x.EventID, x => x.Total);
 
             return View(events);
         }
 
-        // Thêm mới
+        // GET: /Admin/Event/Create
         [HttpGet]
         public IActionResult Create()
         {
-            var denied = RequireLogin();
-            if (denied != null) return denied;
-
-            var start = DateTime.Now.AddDays(1);
-            start = new DateTime(start.Year, start.Month, start.Day, start.Hour, 0, 0);
-
-            return View(new tblEvent
+            return View(new Event
             {
-                StartDate = start,
-                EndDate = start.AddHours(2),
-                IsActive = true
+                EventDate = DateTime.Now
             });
         }
 
+        // POST: /Admin/Event/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(tblEvent model)
+        public async Task<IActionResult> Create(Event model)
         {
-            var denied = RequireLogin();
-            if (denied != null) return denied;
-
-            Validate(model);
-            if (!ModelState.IsValid) return View(model);
-
-            model.EventID = 0;
-            model.CreatedDate = DateTime.Now;
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
 
             _context.Events.Add(model);
             await _context.SaveChangesAsync();
 
-            TempData["Message"] = "Đã thêm sự kiện: " + model.EventName;
+            TempData["Success"] = "Thêm sự kiện thành công.";
             return RedirectToAction(nameof(Index));
         }
 
-        // Sửa
+        // GET: /Admin/Event/Edit/1
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            var denied = RequireLogin();
-            if (denied != null) return denied;
+            var item = await _context.Events.FindAsync(id);
+            if (item == null)
+            {
+                return NotFound();
+            }
 
-            var ev = await _context.Events.FindAsync(id);
-            if (ev == null) return NotFound();
-
-            return View(ev);
+            return View(item);
         }
 
+        // POST: /Admin/Event/Edit/1
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, tblEvent model)
+        public async Task<IActionResult> Edit(int id, Event model)
         {
-            var denied = RequireLogin();
-            if (denied != null) return denied;
+            if (id != model.Id)
+            {
+                return NotFound();
+            }
 
-            var ev = await _context.Events.FindAsync(id);
-            if (ev == null) return NotFound();
-
-            Validate(model);
             if (!ModelState.IsValid)
             {
-                model.EventID = id;
                 return View(model);
             }
 
-            ev.EventName = model.EventName;
-            ev.Description = model.Description;
-            ev.StartDate = model.StartDate;
-            ev.EndDate = model.EndDate;
-            ev.Location = model.Location;
-            ev.MaxParticipants = model.MaxParticipants;
-            ev.IsActive = model.IsActive;
+            var item = await _context.Events.FindAsync(id);
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            item.EventName = model.EventName;
+            item.EventDate = model.EventDate;
+            item.Location = model.Location;
+            item.Description = model.Description;
 
             await _context.SaveChangesAsync();
 
-            TempData["Message"] = "Đã cập nhật sự kiện: " + ev.EventName;
+            TempData["Success"] = "Cập nhật sự kiện thành công.";
             return RedirectToAction(nameof(Index));
         }
 
-        // Xóa (chỉ xóa khi chưa có ai đăng ký)
+        // POST: /Admin/Event/Delete/1
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            var denied = RequireLogin();
-            if (denied != null) return denied;
-
-            var ev = await _context.Events.FindAsync(id);
-            if (ev == null) return NotFound();
-
-            bool hasRegistration = await _context.EventRegistrations
-                .AnyAsync(r => r.EventID == id);
-
-            if (hasRegistration)
+            var item = await _context.Events.FindAsync(id);
+            if (item != null)
             {
-                TempData["Message"] = "Sự kiện đã có người đăng ký nên không thể xóa. Hãy vào Sửa và bỏ chọn \"Hiển thị\" để ẩn sự kiện.";
-                return RedirectToAction(nameof(Index));
+                _context.Events.Remove(item);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Đã xóa sự kiện.";
             }
 
-            _context.Events.Remove(ev);
-            await _context.SaveChangesAsync();
-
-            TempData["Message"] = "Đã xóa sự kiện: " + ev.EventName;
             return RedirectToAction(nameof(Index));
-        }
-
-        private void Validate(tblEvent model)
-        {
-            if (string.IsNullOrWhiteSpace(model.EventName))
-                ModelState.AddModelError("EventName", "Vui lòng nhập tên sự kiện.");
-
-            if (model.EndDate < model.StartDate)
-                ModelState.AddModelError("EndDate", "Thời gian kết thúc phải sau thời gian bắt đầu.");
-
-            if (model.MaxParticipants.HasValue && model.MaxParticipants.Value < 1)
-                ModelState.AddModelError("MaxParticipants", "Số lượng tối đa phải lớn hơn 0.");
         }
     }
 }
