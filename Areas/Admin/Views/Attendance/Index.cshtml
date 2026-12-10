@@ -1,0 +1,113 @@
+@model List<RegistrationRow>
+@{
+    ViewData["Title"] = "Điểm danh sự kiện";
+    var events = ViewBag.Events as List<tblEvent> ?? new List<tblEvent>();
+    int? selected = ViewBag.SelectedEventId as int?;
+    int present = Model.Count(x => x.IsAttended);
+}
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Điểm danh sự kiện</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Admin/Home">Home</a></li>
+                <li class="breadcrumb-item">Quản lý điểm danh</li>
+                <li class="breadcrumb-item active">Điểm danh</li>
+            </ol>
+        </nav>
+    </div>
+
+    <section class="section">
+        <div class="card">
+            <div class="card-body pt-3">
+
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Message"]</div>
+                }
+
+                <form method="get" class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <select name="eventId" class="form-select" onchange="this.form.submit()">
+                            <option value="">-- Chọn sự kiện để điểm danh --</option>
+                            @foreach (var e in events)
+                            {
+                                <option value="@e.EventID" selected="@(selected == e.EventID)">
+                                    @e.EventName (@e.StartDate.ToString("dd/MM/yyyy HH:mm"))
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </form>
+
+                @if (!selected.HasValue)
+                {
+                    <p class="text-muted mb-0">Hãy chọn một sự kiện để xem danh sách người đã đăng ký.</p>
+                }
+                else
+                {
+                    <h5 class="card-title">@ViewBag.EventName</h5>
+                    <p>Có mặt: <strong>@present</strong> / @Model.Count người đăng ký</p>
+
+                    @if (!Model.Any())
+                    {
+                        <p class="text-muted mb-0">Sự kiện này chưa có ai đăng ký.</p>
+                    }
+                    else
+                    {
+                        <form asp-action="Save" asp-route-eventId="@selected" method="post">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:60px">
+                                                <input type="checkbox" class="form-check-input" id="checkAll" title="Chọn tất cả" />
+                                            </th>
+                                            <th>STT</th>
+                                            <th>Người dùng</th>
+                                            <th>Ngày đăng ký</th>
+                                            <th>Điểm danh lúc</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{ int stt = 1; }
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <input type="checkbox" class="form-check-input" name="attendedIds" value="@item.RegistrationID" checked="@item.IsAttended" />
+                                                </td>
+                                                <td>@(stt++)</td>
+                                                <td>@item.UserName</td>
+                                                <td>@item.RegistrationDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                                <td>
+                                                    @if (item.AttendedDate.HasValue)
+                                                    {
+                                                        <span>@item.AttendedDate.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check2-square"></i> Lưu điểm danh</button>
+                        </form>
+
+                        <script>
+                            document.getElementById('checkAll').addEventListener('change', function () {
+                                var on = this.checked;
+                                document.querySelectorAll('input[name="attendedIds"]').forEach(function (c) { c.checked = on; });
+                            });
+                        </script>
+                    }
+                }
+
+            </div>
+        </div>
+    </section>
+
+</main>

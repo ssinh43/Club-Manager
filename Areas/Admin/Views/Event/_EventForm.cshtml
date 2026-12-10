@@ -1,0 +1,41 @@
+@model tblEvent
+
+<div class="col-12">
+    <label asp-for="EventName" class="form-label">Tên sự kiện</label>
+    <input asp-for="EventName" class="form-control" />
+    <span asp-validation-for="EventName" class="text-danger"></span>
+</div>
+
+<div class="col-12">
+    <label asp-for="Description" class="form-label">Mô tả</label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+</div>
+
+<div class="col-md-6">
+    <label asp-for="StartDate" class="form-label">Bắt đầu</label>
+    <input asp-for="StartDate" type="datetime-local" class="form-control" />
+</div>
+
+<div class="col-md-6">
+    <label asp-for="EndDate" class="form-label">Kết thúc</label>
+    <input asp-for="EndDate" type="datetime-local" class="form-control" />
+    <span asp-validation-for="EndDate" class="text-danger"></span>
+</div>
+
+<div class="col-md-8">
+    <label asp-for="Location" class="form-label">Địa điểm</label>
+    <input asp-for="Location" class="form-control" />
+</div>
+
+<div class="col-md-4">
+    <label asp-for="MaxParticipants" class="form-label">Số lượng tối đa</label>
+    <input asp-for="MaxParticipants" type="number" min="1" class="form-control" />
+    <span asp-validation-for="MaxParticipants" class="text-danger"></span>
+</div>
+
+<div class="col-12">
+    <div class="form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">Hiển thị cho người dùng</label>
+    </div>
+</div>
