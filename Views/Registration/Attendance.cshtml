@@ -1,0 +1,102 @@
+﻿@model IEnumerable<clubmanager.Models.MyAttendanceItem>
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Điểm danh của tôi";
+}
+
+<div class="container pt-5 mt-5 mb-5">
+
+    <h2 class="mb-4">Điểm danh của tôi</h2>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên sự kiện</th>
+                        <th>Thời gian</th>
+                        <th>Địa điểm</th>
+                        <th>Trạng thái điểm danh</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int stt = 1; }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@(stt++)</td>
+                            <td><strong>@item.EventName</strong></td>
+                            <td>@(item.EventDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xác định")</td>
+                            <td>@item.Location</td>
+                            <td>
+                                @if (item.IsAttended)
+                                {
+                                    <span class="badge bg-success">Có mặt</span>
+                                    @if (item.AttendedDate.HasValue)
+                                    {
+                                        <div class="small text-muted">
+                                            Lúc @item.AttendedDate.Value.ToString("dd/MM/yyyy HH:mm")
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Chưa điểm danh</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.CanCheckIn)
+                                {
+                                    <form asp-controller="Registration"
+                                          asp-action="CheckIn"
+                                          asp-route-id="@item.RegistrationID"
+                                          method="post"
+                                          class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            Điểm danh
+                                        </button>
+                                    </form>
+                                }
+                                else if (!string.IsNullOrEmpty(item.Hint))
+                                {
+                                    <span class="text-muted">@item.Hint</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Bạn chưa đăng ký sự kiện nào để điểm danh.
+        </div>
+    }
+
+    <a asp-controller="Event"
+       asp-action="Index"
+       class="btn btn-primary mt-2">
+        Xem sự kiện
+    </a>
+
+    <a asp-controller="Registration"
+       asp-action="My"
+       class="btn btn-secondary mt-2">
+        Sự kiện đã đăng ký
+    </a>
+
+</div>
