@@ -1,144 +1,121 @@
 @model List<clubmanager.Models.MyAttendanceItem>
 
 @{
-    Layout = "_LayoutNice";
+    Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Điểm danh của tôi";
 }
 
-<div class="pagetitle">
-    <h1>Điểm danh của tôi</h1>
-    <nav>
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
-            </li>
-            <li class="breadcrumb-item active">Điểm danh</li>
-        </ol>
-    </nav>
-</div>
-
-<section class="section">
-    <div class="row">
-        <div class="col-lg-12">
-
-            <div class="card">
-                <div class="card-body">
-
-                    <h5 class="card-title">Sự kiện bạn đã đăng ký</h5>
-
-                    @if (TempData["Message"] != null)
-                    {
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            @TempData["Message"]
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    }
-
-                    @if (TempData["Error"] != null)
-                    {
-                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                            @TempData["Error"]
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    }
-
-                    <p class="text-muted">
-                        Bạn có thể điểm danh từ 1 giờ trước khi sự kiện bắt đầu đến 3 giờ sau khi sự kiện bắt đầu.
-                    </p>
-
-                    @if (Model == null || Model.Count == 0)
-                    {
-                        <div class="alert alert-info">
-                            Bạn chưa đăng ký sự kiện nào để điểm danh.
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-hover align-middle">
-
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>STT</th>
-                                        <th>Tên sự kiện</th>
-                                        <th>Thời gian</th>
-                                        <th>Địa điểm</th>
-                                        <th>Trạng thái</th>
-                                        <th>Thao tác</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    @{ int stt = 1; }
-
-                                    @foreach (var item in Model)
-                                    {
-                                        <tr>
-                                            <td>@(stt++)</td>
-                                            <td><strong>@item.EventName</strong></td>
-                                            <td>@(item.EventDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xác định")</td>
-                                            <td>@item.Location</td>
-                                            <td>
-                                                @if (item.IsAttended)
-                                                {
-                                                    <span class="badge bg-success">Đã điểm danh</span>
-                                                    <div class="small text-muted">@(item.AttendedDate?.ToString("dd/MM/yyyy HH:mm"))</div>
-                                                }
-                                                else if (item.CanCheckIn)
-                                                {
-                                                    <span class="badge bg-primary">@item.Hint</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="text-muted">@item.Hint</span>
-                                                }
-                                            </td>
-                                            <td>
-                                                @if (item.CanCheckIn)
-                                                {
-                                                    <form asp-controller="Attendance"
-                                                          asp-action="CheckIn"
-                                                          method="post"
-                                                          onsubmit="return confirm('Xác nhận điểm danh sự kiện này?');">
-
-                                                        @Html.AntiForgeryToken()
-
-                                                        <input type="hidden" name="id" value="@item.RegistrationID" />
-
-                                                        <button type="submit" class="btn btn-success btn-sm">
-                                                            <i class="bi bi-check2-square"></i>
-                                                            Điểm danh
-                                                        </button>
-                                                    </form>
-                                                }
-                                                else
-                                                {
-                                                    <span class="text-muted">-</span>
-                                                }
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-
-                            </table>
-                        </div>
-                    }
-
-                    <a asp-controller="Registration"
-                       asp-action="My"
-                       class="btn btn-secondary mt-3">
-                        Đăng ký của tôi
-                    </a>
-
-                    <a asp-controller="Event"
-                       asp-action="Index"
-                       class="btn btn-primary mt-3">
-                        Xem sự kiện
-                    </a>
-
-                </div>
+<section class="section club-attendance-section" style="padding-top: 110px; padding-bottom: 64px; min-height: 70vh;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 pb-4 mb-4 border-bottom">
+            <div>
+                <span class="text-uppercase small fw-semibold d-block mb-1" style="color: #198754;">Hoạt động câu lạc bộ</span>
+                <h1 class="fw-bold mb-2" style="color: #0f2952; font-size: 2rem;">Điểm danh của tôi</h1>
+                <p class="text-muted mb-0">Bạn có thể điểm danh từ 1 giờ trước khi sự kiện bắt đầu đến 3 giờ sau khi sự kiện bắt đầu.</p>
             </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a asp-controller="Event" asp-action="Index" class="btn btn-outline-secondary px-4 py-2 rounded-3">
+                    Xem sự kiện
+                </a>
+                <a asp-controller="Event" asp-action="Registered" class="btn px-4 py-2 rounded-3 text-white fw-semibold" style="background-color: #198754; border-color: #198754;">
+                    Sự kiện đã đăng ký
+                </a>
+            </div>
+        </div>
 
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success rounded-3 shadow-sm mb-4" role="alert">
+                @TempData["Message"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-warning rounded-3 shadow-sm mb-4" role="alert">
+                @TempData["Error"]
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-bold mb-3" style="color: #0f2952;">Sự kiện bạn đã đăng ký</h5>
+
+                @if (Model == null || Model.Count == 0)
+                {
+                    <div class="alert alert-info mb-0 rounded-3">
+                        Bạn chưa đăng ký sự kiện nào để điểm danh.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 60px;">STT</th>
+                                    <th>Tên sự kiện</th>
+                                    <th>Thời gian</th>
+                                    <th>Địa điểm</th>
+                                    <th>Trạng thái</th>
+                                    <th style="width: 150px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ int stt = 1; }
+
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@(stt++)</td>
+                                        <td><strong>@item.EventName</strong></td>
+                                        <td>@(item.EventDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xác định")</td>
+                                        <td>@item.Location</td>
+                                        <td>
+                                            @if (item.IsAttended)
+                                            {
+                                                <span class="badge rounded-pill px-3 py-2 text-white" style="background-color: #198754;">Đã điểm danh</span>
+                                                @if (item.AttendedDate.HasValue)
+                                                {
+                                                    <div class="small text-muted mt-1">@item.AttendedDate.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                                                }
+                                            }
+                                            else if (item.CanCheckIn)
+                                            {
+                                                <span class="badge rounded-pill text-bg-primary px-3 py-2">@item.Hint</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">@item.Hint</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.CanCheckIn)
+                                            {
+                                                <form asp-controller="Attendance"
+                                                      asp-action="CheckIn"
+                                                      method="post"
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('Xác nhận điểm danh sự kiện này?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.RegistrationID" />
+                                                    <button type="submit" class="btn btn-sm rounded-3 fw-semibold text-white" style="background-color: #198754; border-color: #198754;">
+                                                        Điểm danh
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
         </div>
     </div>
 </section>
