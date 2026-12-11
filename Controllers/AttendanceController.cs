@@ -97,12 +97,6 @@ namespace clubmanager.Controllers
             return View(items);
         }
 
-        // Hỗ trợ truy cập /Attendance/History nếu có link cũ trỏ tới đây
-        public IActionResult History()
-        {
-            return RedirectToAction(nameof(Index));
-        }
-
         // Người dùng bấm nút điểm danh. Điều kiện được kiểm tra lại ở đây,
         // không tin vào dữ liệu hiển thị trên trang.
         [HttpPost]

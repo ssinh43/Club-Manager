@@ -1,7 +1,7 @@
 @model List<clubmanager.Models.RegistrationViewModel>
 
 @{
-    Layout = "_LayoutNice";
+    Layout = "_Layout";
     ViewData["Title"] = "Đăng ký sự kiện của tôi";
 }
 
@@ -160,12 +160,14 @@
                         <i class="bi bi-calendar-event"></i>
                         Xem sự kiện
                     </a>
-                    <a asp-controller="Attendance"
-                     asp-action="Index"
-                     class="btn btn-success mt-3">
-                     <i class="bi bi-check2-square"></i>
-                     Điểm danh
-                     </a>
+
+                    @* Điểm danh của người dùng nằm ở Registration/Attendance *@
+                    <a asp-controller="Registration"
+                       asp-action="Attendance"
+                       class="btn btn-success mt-3">
+                        <i class="bi bi-check2-square"></i>
+                        Điểm danh
+                    </a>
 
                 </div>
             </div>
