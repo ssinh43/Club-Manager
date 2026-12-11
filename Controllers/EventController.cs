@@ -89,5 +89,17 @@ namespace clubmanager.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+                // Chi tiết sự kiện
+        public async Task<IActionResult> Details(int id)
+        {
+            var ev = await _context.Events.FirstOrDefaultAsync(e => e.Id == id);
+            if (ev == null) return NotFound();
+
+            var userId = GetCurrentUserId();
+            ViewBag.IsRegistered = userId != null &&
+                await _context.EventRegistrations.AnyAsync(r => r.EventId == id && r.UserId == userId);
+
+            return View(ev);
+        }
     }
 }
