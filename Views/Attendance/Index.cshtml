@@ -90,7 +90,11 @@
                                             }
                                         </td>
                                         <td>
-                                            @if (item.CanCheckIn)
+                                            @if (item.IsAttended)
+                                            {
+                                                <span class="small fw-semibold" style="color: #198754;">Đã điểm danh</span>
+                                            }
+                                            else if (item.CanCheckIn)
                                             {
                                                 <form asp-controller="Attendance"
                                                       asp-action="CheckIn"
@@ -99,14 +103,21 @@
                                                       onsubmit="return confirm('Xác nhận điểm danh sự kiện này?');">
                                                     @Html.AntiForgeryToken()
                                                     <input type="hidden" name="id" value="@item.RegistrationID" />
-                                                    <button type="submit" class="btn btn-sm rounded-3 fw-semibold text-white" style="background-color: #198754; border-color: #198754;">
+                                                    <button type="submit"
+                                                            class="btn btn-sm rounded-3 fw-semibold text-white"
+                                                            style="background-color: #198754; border-color: #198754;">
                                                         Điểm danh
                                                     </button>
                                                 </form>
                                             }
                                             else
                                             {
-                                                <span class="text-muted">-</span>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-secondary rounded-3 fw-semibold"
+                                                        disabled
+                                                        title="@item.Hint">
+                                                    Điểm danh
+                                                </button>
                                             }
                                         </td>
                                     </tr>
