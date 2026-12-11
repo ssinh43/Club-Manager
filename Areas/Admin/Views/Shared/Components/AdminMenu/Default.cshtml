@@ -1,6 +1,12 @@
-
 @using clubmanager.Areas.Admin.Models
 @model IList<AdminMenu>
+
+@{
+    var parentMenus = Model
+        .Where(m => m.ItemLevel == 1 && m.ItemName != "Thống kê")
+        .OrderBy(m => m.ItemOrder)
+        .ToList();
+}
 
 <aside id="sidebar" class="sidebar">
     <ul class="sidebar-nav" id="sidebar-nav">
@@ -19,10 +25,8 @@
             </a>
         </li>
 
-        <!-- Menu Admin lấy từ database -->
-        @foreach (var item in Model
-            .Where(m => m.ItemLevel == 1 && m.ItemName != "Thống kê")
-            .OrderBy(m => m.ItemOrder))
+        <!-- Menu Admin lấy từ database (dạng xổ xuống) -->
+        @foreach (var item in parentMenus)
         {
             var pID = item.AdminMenuID;
             var sMenu = Model
@@ -45,7 +49,6 @@
                    data-bs-toggle="collapse"
                    href="#"
                    aria-expanded="false">
-
                     <i class="@menuIcon"></i>
                     <span>@item.ItemName</span>
                     <i class="bi bi-chevron-down ms-auto"></i>
@@ -54,13 +57,11 @@
                 <ul id="@collapseId"
                     class="nav-content collapse"
                     data-bs-parent="#sidebar-nav">
-
                     @foreach (var smn in sMenu)
                     {
                         var controller = smn.ControllerName;
                         var action = smn.ActionName;
 
-                        // Chuyển hai menu CLB cũ sang controller mới
                         if (isClubMenu && smn.AdminMenuID == 5)
                         {
                             controller = "Clubs";
@@ -79,7 +80,6 @@
                             </a>
                         </li>
                     }
-
                 </ul>
             </li>
         }
