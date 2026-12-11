@@ -1,12 +1,10 @@
 @model clubmanager.Models.JoinRequest
-@{ Layout="~/Views/Shared/_Layout.cshtml"; ViewData["Title"]="Đăng ký tham gia câu lạc bộ"; }
-<section class="section club-registration-section">
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Đăng ký tham gia câu lạc bộ";
 }
 
-<section class="section">
+<section class="section club-registration-section">
     <div class="container">
         <div class="page-heading">
             <div>
@@ -14,10 +12,6 @@
                 <p>Điền thông tin để gửi yêu cầu cho ban quản lý câu lạc bộ.</p>
             </div>
         </div>
-
-        <form asp-controller="ClubRegistration" asp-action="Join" method="post" class="panel form-panel">
-            <input type="hidden" asp-for="ClubId" />
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
         <form asp-controller="ClubRegistration" asp-action="Join" method="post" class="panel form-panel club-registration-form">
             <input type="hidden" asp-for="ClubId" />
@@ -57,5 +51,3 @@
         </form>
     </div>
 </section>
-
-
