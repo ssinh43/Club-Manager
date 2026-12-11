@@ -237,6 +237,21 @@ namespace clubmanager.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("AttendedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAttended")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("EventId")
                         .HasColumnType("int");
 
@@ -307,6 +322,54 @@ namespace clubmanager.Migrations
                     b.ToTable("JoinRequests");
                 });
 
+            modelBuilder.Entity("clubmanager.Models.Post", b =>
+                {
+                    b.Property<long>("PostID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("PostID"));
+
+                    b.Property<string>("Abstract")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Author")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Contents")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Images")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<long?>("MenuID")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PostOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("PostID");
+
+                    b.ToTable("tblPost");
+                });
+
             modelBuilder.Entity("clubmanager.Models.tblMenu", b =>
                 {
                     b.Property<int>("MenuID")
@@ -345,6 +408,43 @@ namespace clubmanager.Migrations
                     b.HasKey("MenuID");
 
                     b.ToTable("tblMenu");
+                });
+
+            modelBuilder.Entity("clubmanager.Models.tblPostChunk", b =>
+                {
+                    b.Property<long>("ChunkID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ChunkID"));
+
+                    b.Property<int>("ChunkIndex")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("Embedding")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("EmbeddingModel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("PostID")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ChunkID");
+
+                    b.HasIndex("PostID");
+
+                    b.ToTable("tblPostChunk");
                 });
 
             modelBuilder.Entity("clubmanager.Models.tblUser", b =>
@@ -406,11 +506,25 @@ namespace clubmanager.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("clubmanager.Models.tblPostChunk", b =>
+                {
+                    b.HasOne("clubmanager.Models.Post", null)
+                        .WithMany("PostChunks")
+                        .HasForeignKey("PostID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("clubmanager.Models.Club", b =>
                 {
                     b.Navigation("JoinRequests");
 
                     b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("clubmanager.Models.Post", b =>
+                {
+                    b.Navigation("PostChunks");
                 });
 #pragma warning restore 612, 618
         }

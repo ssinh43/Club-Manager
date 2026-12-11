@@ -1,4 +1,4 @@
-@model List<clubmanager.Models.Event>
+@model IEnumerable<clubmanager.Models.Event>
 @using clubmanager.Models
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -10,11 +10,11 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 pb-4 mb-4 border-bottom">
             <div>
-                <span class="text-uppercase small fw-semibold text-primary d-block mb-1">Hoạt động câu lạc bộ</span>
-                <h1 class="display-6 fw-bold text-dark mb-2">Danh sách sự kiện</h1>
+                <span class="text-uppercase small fw-semibold d-block mb-1" style="color: #198754;">Hoạt động câu lạc bộ</span>
+                <h1 class="fw-bold mb-2" style="color: #0f2952; font-size: 2rem;">Danh sách sự kiện</h1>
                 <p class="text-muted mb-0">Khám phá các sự kiện sắp diễn ra và đăng ký tham gia nhanh chóng.</p>
             </div>
-            <a asp-controller="Event" asp-action="Registered" class="btn btn-dark px-4 py-2 rounded-pill">
+            <a asp-controller="Event" asp-action="Registered" class="btn px-4 py-2 rounded-3 text-white fw-semibold" style="background-color: #198754; border-color: #198754;">
                 Sự kiện đã đăng ký
             </a>
         </div>
@@ -22,6 +22,10 @@
         @if (TempData["Success"] != null)
         {
             <div class="alert alert-success rounded-3 shadow-sm mb-4">@TempData["Success"]</div>
+        }
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-info rounded-3 shadow-sm mb-4">@TempData["Message"]</div>
         }
         @if (TempData["Error"] != null)
         {
@@ -46,10 +50,10 @@
                         <div class="card h-100 border-0 shadow-sm rounded-4">
                             <div class="card-body p-4 d-flex flex-column">
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                    <h5 class="card-title fw-bold text-dark mb-0">@ev.EventName</h5>
+                                    <h5 class="card-title fw-bold mb-0" style="color: #0f2952;">@ev.EventName</h5>
                                     @if (isRegistered)
                                     {
-                                        <span class="badge rounded-pill text-bg-success px-3 py-2">Đã đăng ký</span>
+                                        <span class="badge rounded-pill px-3 py-2 text-white" style="background-color: #198754;">Đã đăng ký</span>
                                     }
                                     else if (isExpired)
                                     {
@@ -61,10 +65,13 @@
                                     }
                                 </div>
 
-                                @if (ev.EventDate.HasValue)
+                                <p class="text-muted small mb-1">
+                                    <strong>Thời gian:</strong> @(ev.EventDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xác định")
+                                </p>
+                                @if (!string.IsNullOrWhiteSpace(ev.Location))
                                 {
                                     <p class="text-muted small mb-3">
-                                        <strong>Thời gian:</strong> @ev.EventDate.Value.ToString("dd/MM/yyyy HH:mm")
+                                        <strong>Địa điểm:</strong> @ev.Location
                                     </p>
                                 }
 
@@ -80,7 +87,7 @@
                                 <div class="pt-2 border-top d-flex align-items-center justify-content-between">
                                     @if (isRegistered)
                                     {
-                                        <span class="small text-success fw-semibold">Bạn đã xác nhận tham gia</span>
+                                        <span class="small fw-semibold" style="color: #198754;">Bạn đã xác nhận tham gia</span>
                                     }
                                     else if (isExpired)
                                     {
@@ -91,7 +98,7 @@
                                         <form asp-controller="Event" asp-action="Join" method="post" class="w-100">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@ev.Id" />
-                                            <button type="submit" class="btn btn-primary w-100 rounded-3 fw-semibold">
+                                            <button type="submit" class="btn w-100 rounded-3 fw-semibold text-white" style="background-color: #198754; border-color: #198754;">
                                                 Đăng ký tham gia
                                             </button>
                                         </form>
