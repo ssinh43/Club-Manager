@@ -1,0 +1,116 @@
+@model clubmanager.ViewModels.MemberStatisticsVm
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Thống kê cá nhân";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">TÀI KHOẢN CỦA BẠN</span>
+                <h1>Thống kê cá nhân</h1>
+                <p>Tổng quan câu lạc bộ và các đơn tham gia của bạn.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="panel h-100 mb-0">
+                    <span class="text-muted">Số CLB đang tham gia</span>
+                    <h2 class="mt-2 mb-0">@Model.JoinedClubCount</h2>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="panel h-100 mb-0">
+                    <span class="text-muted">Đơn chờ duyệt</span>
+                    <h2 class="mt-2 mb-0">@Model.PendingRequests</h2>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="panel h-100 mb-0">
+                    <span class="text-muted">Đơn đã duyệt</span>
+                    <h2 class="mt-2 mb-0">@Model.ApprovedRequests</h2>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="panel h-100 mb-0">
+                    <span class="text-muted">Đơn bị từ chối</span>
+                    <h2 class="mt-2 mb-0">@Model.RejectedRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Câu lạc bộ của tôi</h2>
+                    <p>Vai trò và ngày tham gia tại mỗi CLB.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table club-table">
+                    <thead>
+                        <tr>
+                            <th>CÂU LẠC BỘ</th>
+                            <th>VAI TRÒ</th>
+                            <th>NGÀY THAM GIA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var club in Model.Clubs)
+                        {
+                            <tr>
+                                <td>@club.ClubName</td>
+                                <td><span class="role-pill">@club.Role</span></td>
+                                <td>@club.JoinedOn.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                        @if (Model.Clubs.Count == 0)
+                        {
+                            <tr><td colspan="3" class="text-center text-muted py-4">Bạn chưa tham gia câu lạc bộ nào.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel mt-4">
+            <div class="panel-head">
+                <div>
+                    <h2>Lịch sử đơn gia nhập CLB</h2>
+                    <p>Các đơn được sắp xếp từ mới nhất đến cũ nhất.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table club-table">
+                    <thead>
+                        <tr>
+                            <th>CÂU LẠC BỘ</th>
+                            <th>NGÀY GỬI</th>
+                            <th>TRẠNG THÁI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.Requests)
+                        {
+                            <tr>
+                                <td>@request.ClubName</td>
+                                <td>@request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <span class="status-pill @(request.Status == "Đã duyệt" ? "status-live" : request.Status == "Chờ duyệt" ? "status-paused" : "role-pill")">
+                                        @request.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.Requests.Count == 0)
+                        {
+                            <tr><td colspan="3" class="text-center text-muted py-4">Bạn chưa gửi đơn gia nhập nào.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

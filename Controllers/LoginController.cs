@@ -44,18 +44,18 @@ namespace clubmanager.Controllers
             }
             
             Functions._Message = string.Empty;
-            Functions._UserID = check.UserID ?? 0;
-            Functions._UserName = string.IsNullOrEmpty(check.UserName) ? string.Empty : check.UserName;
-            Functions._Email = string.IsNullOrEmpty(check.Email) ? string.Empty : check.Email;
+            HttpContext.Session.SetInt32(Functions.UserIdSessionKey, check.UserID ?? 0);
+            HttpContext.Session.SetString(Functions.UserNameSessionKey, check.UserName ?? string.Empty);
+            HttpContext.Session.SetString(Functions.UserEmailSessionKey, check.Email ?? string.Empty);
             
             return RedirectToAction("Index", "Home");
         }
 
         public IActionResult Logout()
         {
-            Functions._UserID = 0;
-            Functions._UserName = string.Empty;
-            Functions._Email = string.Empty;
+            HttpContext.Session.Remove(Functions.UserIdSessionKey);
+            HttpContext.Session.Remove(Functions.UserNameSessionKey);
+            HttpContext.Session.Remove(Functions.UserEmailSessionKey);
             Functions._Message = string.Empty;
             return RedirectToAction("Index", "Home");
         }

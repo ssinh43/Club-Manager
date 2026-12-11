@@ -1,0 +1,119 @@
+@model clubmanager.ViewModels.AdminStatisticsVm
+@{
+    ViewData["Title"] = "Thống kê";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Thống kê hệ thống</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active">Thống kê</li>
+            </ol>
+        </nav>
+    </div>
+
+    <section class="section dashboard">
+        @if (!Model.EventsTableAvailable)
+        {
+            <div class="alert alert-warning" role="alert">
+                Chưa có bảng dữ liệu sự kiện. Hãy áp dụng migration để xem chính xác tổng số sự kiện.
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-xxl-4 col-md-6">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Tổng số CLB</h5>
+                        <h6>@Model.TotalClubs</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xxl-4 col-md-6">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">CLB đang hoạt động</h5>
+                        <h6>@Model.ActiveClubs</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xxl-4 col-md-6">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Tổng số sự kiện</h5>
+                        <h6>@Model.TotalEvents</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xxl-4 col-md-6">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Đơn chờ duyệt</h5>
+                        <h6>@Model.PendingRequests</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xxl-4 col-md-6">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Đơn đã duyệt</h5>
+                        <h6>@Model.ApprovedRequests</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xxl-4 col-md-6">
+                <div class="card info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Đơn bị từ chối</h5>
+                        <h6>@Model.RejectedRequests</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Tình hình từng CLB</h5>
+                <div class="table-responsive">
+                    <table class="table datatable">
+                        <thead>
+                            <tr>
+                                <th>Tên CLB</th>
+                                <th>Trạng thái</th>
+                                <th>Thành viên / sức chứa</th>
+                                <th>Đơn chờ duyệt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var club in Model.Clubs)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-area="Admin" asp-controller="Clubs" asp-action="Details" asp-route-id="@club.Id">
+                                            @club.Name
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge @(club.Status == "Hoạt động" ? "bg-success" : "bg-secondary")">
+                                            @club.Status
+                                        </span>
+                                    </td>
+                                    <td>@club.MemberCount / @club.Capacity</td>
+                                    <td>@club.PendingRequests</td>
+                                </tr>
+                            }
+                            @if (Model.Clubs.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">Chưa có câu lạc bộ.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

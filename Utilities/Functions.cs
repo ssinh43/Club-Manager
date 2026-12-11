@@ -5,6 +5,10 @@ namespace clubmanager.Utilities
 {
     public class Functions
     {
+        public const string UserIdSessionKey = "ClubUserId";
+        public const string UserNameSessionKey = "ClubUserName";
+        public const string UserEmailSessionKey = "ClubUserEmail";
+
         // Lưu thông tin đăng nhập
         public static int _UserID = 0;
         public static string _UserName = string.Empty;

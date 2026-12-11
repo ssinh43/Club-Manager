@@ -12,9 +12,17 @@
                 <span>Dashboard</span>
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link collapsed" href="@Url.Action("Index", "Statistics", new { area = "Admin" })">
+                <i class="bi bi-bar-chart"></i>
+                <span>Thống kê</span>
+            </a>
+        </li>
 
         <!-- Menu Admin lấy từ database -->
-        @foreach (var item in Model.Where(m => m.ItemLevel == 1).OrderBy(m => m.ItemOrder))
+        @foreach (var item in Model
+            .Where(m => m.ItemLevel == 1 && m.ItemName != "Thống kê")
+            .OrderBy(m => m.ItemOrder))
         {
             var pID = item.AdminMenuID;
             var sMenu = Model

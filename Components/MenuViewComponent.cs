@@ -13,7 +13,9 @@ namespace clubmanager.Components
         public async Task<IViewComponentResult> InvokeAsync()
         {
             var listOfMenu = (from m in _context.Menus
-                              where (m.IsActive == true) && (m.Position == 1)
+                              where (m.IsActive == true)
+                                    && (m.Position == 1)
+                                    && (m.MenuName != "Thống kê của tôi")
                               select m).ToList();
             return await Task.FromResult((IViewComponentResult)View("Default", listOfMenu));
         }
