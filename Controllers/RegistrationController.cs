@@ -158,5 +158,123 @@ namespace clubmanager.Controllers
 
             return RedirectToAction("My");
         }
+
+        // ===== Điểm danh phía người dùng =====
+        // Cho điểm danh từ 30 phút trước giờ bắt đầu đến 3 giờ sau giờ bắt đầu
+        // (bảng Event chưa có giờ kết thúc nên dùng khoảng này)
+        private static readonly TimeSpan CheckInOpenBefore = TimeSpan.FromMinutes(30);
+        private static readonly TimeSpan CheckInOpenAfter = TimeSpan.FromHours(3);
+
+        private static bool IsCheckInOpen(DateTime? eventDate)
+        {
+            if (!eventDate.HasValue) return false;
+            var now = DateTime.Now;
+            return now >= eventDate.Value - CheckInOpenBefore
+                && now <= eventDate.Value + CheckInOpenAfter;
+        }
+
+        private static string BuildCheckInHint(MyAttendanceItem item)
+        {
+            if (item.IsAttended) return "";
+            if (!item.EventDate.HasValue)
+                return "Sự kiện chưa có thời gian, vui lòng liên hệ ban quản lý để điểm danh.";
+
+            var now = DateTime.Now;
+            var open = item.EventDate.Value - CheckInOpenBefore;
+            var close = item.EventDate.Value + CheckInOpenAfter;
+
+            if (now < open)
+                return "Điểm danh mở lúc " + open.ToString("HH:mm dd/MM/yyyy");
+            if (now > close)
+                return "Đã hết thời gian điểm danh";
+            return "";
+        }
+
+        // Trang điểm danh của tôi
+        public async Task<IActionResult> Attendance()
+        {
+            int userID = GetCurrentUserId();
+
+            if (userID <= 0)
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
+            var rows = await (
+                from r in _context.EventRegistrations
+                join e in _context.Events
+                    on r.EventId equals e.Id
+                where r.UserId == userID && r.Status == "Đã đăng ký"
+                orderby e.EventDate descending
+                select new { r, e }
+            ).ToListAsync();
+
+            var items = rows.Select(x =>
+            {
+                var item = new MyAttendanceItem
+                {
+                    RegistrationID = x.r.Id,
+                    EventID = x.e.Id,
+                    EventName = x.e.EventName,
+                    EventDate = x.e.EventDate,
+                    Location = x.e.Location,
+                    IsAttended = x.r.IsAttended,
+                    AttendedDate = x.r.AttendedDate
+                };
+                item.CanCheckIn = !item.IsAttended && IsCheckInOpen(item.EventDate);
+                item.Hint = BuildCheckInHint(item);
+                return item;
+            }).ToList();
+
+            return View(items);
+        }
+
+        // Người dùng bấm nút điểm danh
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CheckIn(int id)
+        {
+            int userID = GetCurrentUserId();
+
+            if (userID <= 0)
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
+            var registration = await _context.EventRegistrations
+                .FirstOrDefaultAsync(x =>
+                    x.Id == id &&
+                    x.UserId == userID &&
+                    x.Status == "Đã đăng ký");
+
+            if (registration == null)
+            {
+                return NotFound();
+            }
+
+            if (registration.IsAttended)
+            {
+                TempData["Message"] = "Bạn đã điểm danh sự kiện này rồi!";
+                return RedirectToAction(nameof(Attendance));
+            }
+
+            var ev = await _context.Events
+                .FirstOrDefaultAsync(x => x.Id == registration.EventId);
+
+            if (ev == null || !IsCheckInOpen(ev.EventDate))
+            {
+                TempData["Message"] = "Chưa đến giờ điểm danh hoặc đã hết thời gian điểm danh.";
+                return RedirectToAction(nameof(Attendance));
+            }
+
+            registration.IsAttended = true;
+            registration.AttendedDate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Message"] = "Điểm danh thành công!";
+
+            return RedirectToAction(nameof(Attendance));
+        }
     }
 }
