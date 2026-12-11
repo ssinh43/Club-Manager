@@ -1,0 +1,107 @@
+@model List<clubmanager.Models.Event>
+@using clubmanager.Models
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Danh sách sự kiện";
+    var registeredIds = ViewBag.RegisteredIds as HashSet<int> ?? new HashSet<int>();
+}
+
+<section class="section club-events-section" style="padding-top: 110px; padding-bottom: 64px; min-height: 70vh;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 pb-4 mb-4 border-bottom">
+            <div>
+                <span class="text-uppercase small fw-semibold text-primary d-block mb-1">Hoạt động câu lạc bộ</span>
+                <h1 class="display-6 fw-bold text-dark mb-2">Danh sách sự kiện</h1>
+                <p class="text-muted mb-0">Khám phá các sự kiện sắp diễn ra và đăng ký tham gia nhanh chóng.</p>
+            </div>
+            <a asp-controller="Event" asp-action="Registered" class="btn btn-dark px-4 py-2 rounded-pill">
+                Sự kiện đã đăng ký
+            </a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success rounded-3 shadow-sm mb-4">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger rounded-3 shadow-sm mb-4">@TempData["Error"]</div>
+        }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="alert alert-light border rounded-3 p-4 text-center text-muted">
+                Hiện chưa có sự kiện nào được mở đăng ký.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var ev in Model)
+                {
+                    var isRegistered = registeredIds.Contains(ev.Id);
+                    var isExpired = ev.EventDate.HasValue && ev.EventDate.Value < DateTime.Now;
+
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 border-0 shadow-sm rounded-4">
+                            <div class="card-body p-4 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h5 class="card-title fw-bold text-dark mb-0">@ev.EventName</h5>
+                                    @if (isRegistered)
+                                    {
+                                        <span class="badge rounded-pill text-bg-success px-3 py-2">Đã đăng ký</span>
+                                    }
+                                    else if (isExpired)
+                                    {
+                                        <span class="badge rounded-pill text-bg-secondary px-3 py-2">Đã kết thúc</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill text-bg-primary px-3 py-2">Đang mở</span>
+                                    }
+                                </div>
+
+                                @if (ev.EventDate.HasValue)
+                                {
+                                    <p class="text-muted small mb-3">
+                                        <strong>Thời gian:</strong> @ev.EventDate.Value.ToString("dd/MM/yyyy HH:mm")
+                                    </p>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(ev.Description))
+                                {
+                                    <p class="card-text text-secondary flex-grow-1 mb-4">@ev.Description</p>
+                                }
+                                else
+                                {
+                                    <p class="card-text text-muted fst-italic flex-grow-1 mb-4">Chưa có mô tả chi tiết cho sự kiện này.</p>
+                                }
+
+                                <div class="pt-2 border-top d-flex align-items-center justify-content-between">
+                                    @if (isRegistered)
+                                    {
+                                        <span class="small text-success fw-semibold">Bạn đã xác nhận tham gia</span>
+                                    }
+                                    else if (isExpired)
+                                    {
+                                        <span class="small text-muted">Hết hạn đăng ký</span>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Event" asp-action="Join" method="post" class="w-100">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@ev.Id" />
+                                            <button type="submit" class="btn btn-primary w-100 rounded-3 fw-semibold">
+                                                Đăng ký tham gia
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
